@@ -1,66 +1,64 @@
-<div align="center">
-  <img src="webapp/brand.svg" width="84" height="84" alt="VideoHot Logo" />
-  <h1>VideoHot</h1>
-  <p><strong>A local-first desktop workbench for Windows and macOS with short-video creator benchmarking, velocity radar, offline speech transcription, and Obsidian export.</strong></p>
+# VideoHot (Unofficial macOS Adaptation)
 
-  <p>
-    <a href="https://github.com/konlu/VideoHot/releases/latest">
-      <img src="https://img.shields.io/github/v/release/konlu/VideoHot?style=flat-square&color=FF584C&label=Download" alt="Latest Release" />
-    </a>
-    <a href="https://github.com/konlu/VideoHot/actions/workflows/ci.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/konlu/VideoHot/ci.yml?style=flat-square&label=CI" alt="CI Status" />
-    </a>
-    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0EA5E9?style=flat-square" alt="Windows x64" />
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
-    </a>
-  </p>
-
-  <p>
-    <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://github.com/konlu/VideoHot/releases/latest">Download Windows Installer (.exe)</a>
-  </p>
-</div>
+> **Disclaimer**: This repository is an **unofficial community macOS adaptation**. **The maintainer of this repository is NOT the original author.**
+> All original product design and core codebase credits belong to **[konlu](https://github.com/konlu)**:
+> - Original repository (Windows): <https://github.com/konlu/VideoHot>
 
 ---
 
-## Highlights
+## 1. Quick Download (No Setup Required)
 
-- **Native Windows Desktop Client**: Built with Edge WebView2 (`pywebview`) and a system tray icon (`pystray`) — frameless integrated titlebar, dark & light themes, and background tray persistence with zero console window flashes.
-- **Benchmark Accounts & Category CRUD**: Track Douyin and WeChat Channels creators with category create/rename/merge/delete, batch recategorization, starring, full-text search, and custom local media directory management.
-- **Velocity & Breakout Radar**: Computes 24h / 7d like-velocity and breakout ratios from historical snapshots, supports category filtering/grouping with a quick-jump rail, and runs unattended scheduled scans.
-- **Offline ASR + AI Commerce Review & Contextual Proofreading**: Runs a persistent local SenseVoice Small INT8 + Silero VAD engine offline, plus optional OpenAI-compatible LLM review (commercial signals + homophone typo proofreading), one-click transcript copy, and Obsidian Markdown export.
-- **Single-Link Batch Collector**: Paste Douyin, Bilibili, or YouTube links / share texts to extract local transcripts with a unified slide-over reader.
-- **Strict Local Data Isolation**: Installed builds store SQLite databases, settings, cookies, and media cache under `%APPDATA%\VideoHot\`; portable builds use `./data`. Nothing is uploaded to any third-party cloud.
-- **Built-in Local MCP Server**: Expose your local creator archive and velocity radar to Claude Code, Cursor, or other MCP-compatible agents via `mcp_server.py`.
+No Python, Node.js, or developer setup needed — download the prebuilt macOS app and launch it directly:
 
-## Download & Install (Windows)
+1. Go to the **[Releases page](https://github.com/cbcbwacb/VideoHot-macOS/releases/latest)** and download `VideoHot-v1.0.9-macos-arm64.zip` (for Apple Silicon M1/M2/M3/M4 Macs; bundles offline SenseVoice + Silero VAD ASR models and the built-in macOS WeChat Channels helper).
+2. Unzip to get `VideoHot.app`, optionally drag it into `/Applications`, and double-click to launch.
+3. **If macOS warns that the app is "damaged" or from an "unidentified developer"** (because it is not notarized with a paid Apple Developer ID), run this command in Terminal and launch it again:
+   ```bash
+   xattr -cr /path/to/VideoHot.app
+   ```
+   (You can drag `VideoHot.app` into the Terminal window to fill in its path automatically.)
 
-Download from **[GitHub Releases](https://github.com/konlu/VideoHot/releases/latest)**:
-- **Installer (Recommended)**: `VideoHot-vX.Y.Z-Setup.exe` (bundles native client, Node.js, FFmpeg, and `local-asr` runtime; no admin rights required).
-- **Portable ZIP**: `VideoHot-vX.Y.Z-Portable-win64.zip`.
+---
 
-## macOS
+## 2. Quick Start Guide
 
-Extract the ZIP for your Mac's architecture and open `VideoHot.app`. The app stores user data in `~/Library/Application Support/VideoHot/`. Audio and video processing requires FFmpeg (`brew install ffmpeg`). Douyin profile sync requires Chrome or Edge and a Douyin web login cookie. WeChat Channels requires a separately running compatible local helper.
+### Connect WeChat Channels (3 Steps)
 
-For source builds, see the [macOS build instructions](README.md#在-mac-上运行). The build script creates both an app bundle and a ZIP for the build machine's architecture.
+1. Open `VideoHot.app` and navigate to **Settings → WeChat Channels (连接与设置 → 视频号)**.
+2. **First-time setup**: Click **1. Install & Trust Root CA (安装并信任根证书)** and approve the macOS Keychain / Touch ID prompt (only needed once; status will change to trusted).
+   - If macOS blocks GUI trust changes in a non-interactive context, the app automatically opens Terminal with the `sudo security add-trusted-cert ...` command so you can approve it with your password.
+3. Click **2. Start Channels Helper (启动视频号助手)**, then open **WeChat for Mac** and open the **Channels (视频号)** window:
+   - If the Channels window was already open before starting the helper, **close and reopen the Channels sub-window** (no need to quit or re-login to WeChat itself).
+   - Once it shows connected, you can search Channels accounts, sync video lists, download & decrypt videos, and run local offline transcription/analysis.
 
-## Development & Packaging (Windows)
+> **Restoring system proxy after an unexpected crash**: Click **Stop Helper & Restore Proxy** in Settings, or disable the local port `2025` / Auto Proxy Configuration in **System Settings → Network → Wi-Fi → Details → Proxies**.
 
-```powershell
-# Run desktop client from source (Python 3.11+, Node.js 20+, FFmpeg)
-pip install -r requirements-desktop.txt
-python desktop_app.py
+### Connect Douyin & LLM (Optional)
 
-# Privacy & cleanliness audit before commit
-python packaging/audit_clean.py
+- **Douyin**: Follow the built-in 4-step guide in **Settings → Douyin** to copy your logged-in `douyin.com` request `Cookie` from browser DevTools (`Cmd + Option + I` → Network → Fetch/XHR).
+- **LLM Analysis**: Configure your provider (e.g., DeepSeek / OpenAI), model, and API key in **Settings → Analysis Model** (stored locally only). Offline speech-to-text transcription works without an API key.
+- **Obsidian Vault**: Optionally point **Settings → Vault** to your local Obsidian folder to auto-archive generated notes.
 
-# Build local desktop bundle, Portable ZIP, and Setup.exe (requires Inno Setup 6)
-.\packaging\build_exe.ps1
+---
+
+## 3. macOS vs. Windows: WeChat Channels Monitoring Differences
+
+| Aspect | Windows Original ([konlu/VideoHot](https://github.com/konlu/VideoHot)) | macOS Adaptation (This Repo) |
+|---|---|---|
+| **Underlying Helper** | Bundles the third-party Go + SunnyNet binary `wx_channel.exe`, intercepting Channels traffic via Windows system proxy and `SunnyRoot.cer`. | Because `wx_channel` / SunnyNet does not ship a macOS binary, this repo implements a pure-Python helper in `webapp/wx_helper_macos.py` that is protocol-compatible with `wx_channel v5.7.9` (selective HTTPS MITM proxy, WebSocket Hub, bridge script injection, and ISAAC64 video decryption). |
+| **Why Not Per-Process Interception?** | — | macOS enforces **SIP (System Integrity Protection)** and WeChat's **Hardened Runtime**, preventing ordinary desktop apps from injecting into or transparently hijacking a single `WeChat` process's sockets (doing so requires an Apple-approved `Network Extension`). Therefore macOS also relies on a local proxy + trusted Root CA. |
+| **Proxy Management & Anti-Disconnect** | Auto-starts and manages the local Windows proxy in the background. | Only touches the single active network interface and uses **Smart Auto Mode**:<br>1. **Users without a third-party proxy**: Automatically uses **PAC selective routing** (`http://127.0.0.1:2025/proxy.pac`) so only `channels.weixin.qq.com` and `res.wx.qq.com` hit the helper while 99.9% of traffic goes `DIRECT`.<br>2. **Users running Clash / Shadowrocket / V2Ray**: Automatically detects the existing upstream proxy (e.g., `127.0.0.1:7897`) and transparently **chains** all non-Channels traffic through it, falling back to direct connections if the upstream proxy is turned off.<br>3. **Auto-restore on exit**: Stopping the helper or quitting `VideoHot.app` restores the previous proxy settings (an advanced manual local-listen mode is also available for custom Clash rules). |
+| **Root CA Installation** | Installed automatically via Windows UAC elevation on first run. | Installed on demand via macOS native Keychain / Touch ID trust prompt into the user login keychain (with an automatic Terminal `sudo` fallback if needed). |
+| **Reconnecting After Stop/Restart** | Script injection happens when the Channels page loads; if the window was closed or suspended, reopen the Channels window in WeChat. | Same mechanism as Windows: if you stop and restart the helper while the Channels window was closed or suspended by macOS App Nap, **no need to restart WeChat** — simply **close and reopen the Channels sub-window** inside WeChat. |
+
+---
+
+## 4. Building from Source (Optional)
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-desktop.txt
+bash packaging/build_macos.sh
 ```
 
-Pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml` to automatically run audit + tests, bundle portable runtimes, build `Setup.exe` & `Portable-win64.zip`, generate `SHA256SUMS.txt`, and publish a GitHub Release.
-
-## License
-
-MIT License — see [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Set `VCA_BUILD_MODELS_DIR=/path/to/asr-models` before building to bundle offline ASR models.
