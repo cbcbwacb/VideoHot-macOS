@@ -21,5 +21,16 @@ codesign --verify --deep --strict dist/VideoHot.app
 version="$("$python_bin" -c 'from webapp.app_meta import APP_VERSION; print(APP_VERSION)')"
 mkdir -p release
 archive="release/VideoHot-v${version}-macos-${arch}.zip"
+rm -f "$archive"
 ditto -c -k --keepParent dist/VideoHot.app "$archive"
 shasum -a 256 "$archive"
+
+dmg="release/VideoHot-v${version}-macos-${arch}.dmg"
+dmg_stage="build/dmg-stage"
+rm -rf "$dmg_stage" "$dmg"
+mkdir -p "$dmg_stage"
+ditto dist/VideoHot.app "$dmg_stage/VideoHot.app"
+ln -s /Applications "$dmg_stage/Applications"
+hdiutil create -volname "VideoHot" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg"
+rm -rf "$dmg_stage"
+shasum -a 256 "$dmg"

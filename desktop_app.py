@@ -595,6 +595,16 @@ class _DesktopWindowApi:
 def main() -> int:
     is_mac = sys.platform == "darwin"
     preferred_port = int(os.environ.get("VCA_PORT", "7800"))
+    use_browser_only = "--browser" in sys.argv or os.environ.get("VCA_BROWSER_MODE") == "1"
+    use_cocoa = is_mac and not use_browser_only and "--server-only" not in sys.argv
+    instance = None
+    if is_mac:
+        import macos_app  # noqa: E402
+    if use_cocoa:
+        # Keep the flock open for the lifetime of this desktop, including while hidden in Dock.
+        instance = macos_app.lock_instance(app_paths.data_dir(), _ping_existing_instance)
+        if instance is None:
+            return 0
     mutex_name = os.environ.get("VCA_MUTEX_NAME", "Local\\VideoHotSingleInstance")
     _mutex, already_running = _acquire_single_instance_mutex(mutex_name)
     if already_running:
@@ -610,12 +620,16 @@ def main() -> int:
     from werkzeug.serving import make_server  # noqa: E402
 
     server.PORT = port
-    httpd = make_server("127.0.0.1", port, server.app, threaded=True)
+    if is_mac:
+        httpd = macos_app.local_server(server.app, port)
+    else:
+        httpd = make_server("127.0.0.1", port, server.app, threaded=True)
     srv_thread = threading.Thread(target=httpd.serve_forever, name="vca-http", daemon=True)
     srv_thread.start()
 
     base_url = f"http://127.0.0.1:{port}/"
-    _wait_ready(f"http://127.0.0.1:{port}/api/app/info", timeout=15.0)
+    if not _wait_ready(f"http://127.0.0.1:{port}/api/app/info", timeout=15.0):
+        raise RuntimeError(f"VideoHot 本地服务启动失败，端口 {port}")
 
     state = {"window": None, "tray": None, "quitting": False, "tray_ready": False}
 
@@ -699,8 +713,27 @@ def main() -> int:
     if sys.platform.startswith("win"):
         tray_ready = _start_windows_tray(state, show_window, shutdown_all, base_url)
 
-    # macOS uses the system title bar and Dock with Cocoa/WKWebView.
-    use_browser_only = "--browser" in sys.argv or os.environ.get("VCA_BROWSER_MODE") == "1"
+    # macOS uses native Cocoa/WKWebView lifecycle (hide-on-close, Dock reopen, menu bar, ⌘Q clean exit).
+    if use_cocoa:
+        try:
+            macos_app.run(state, base_url, port, instance, show_window, shutdown_all)
+        except Exception as exc:
+            import traceback
+
+            log_path = app_paths.data_dir() / "desktop.log"
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(f"[cocoa fallback] {exc}\n{traceback.format_exc()}\n")
+            state["window"] = None
+            _launch_browser_fallback(base_url)
+            try:
+                while not state["quitting"]:
+                    time.sleep(0.5)
+            except KeyboardInterrupt:
+                pass
+        finally:
+            shutdown_all()
+        return 0
+
     if not use_browser_only:
         try:
             import webview
@@ -709,20 +742,7 @@ def main() -> int:
             webview.settings["ALLOW_DOWNLOADS"] = True
             storage_path = app_paths.data_dir() / "webview-cache"
             storage_path.mkdir(parents=True, exist_ok=True)
-
-            if is_mac:
-                state["window"] = webview.create_window(
-                    APP_DISPLAY_NAME,
-                    base_url,
-                    width=1280,
-                    height=820,
-                    min_size=(760, 540),
-                    text_select=True,
-                    background_color="#090b10",
-                )
-                webview.start(gui="cocoa", private_mode=False, storage_path=str(storage_path))
-            else:
-                _run_frameless_webview(webview, state, shutdown_all, base_url, tray_ready, storage_path)
+            _run_frameless_webview(webview, state, shutdown_all, base_url, tray_ready, storage_path)
             shutdown_all()
             return 0
         except Exception as exc:

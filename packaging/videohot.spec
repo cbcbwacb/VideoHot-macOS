@@ -89,6 +89,7 @@ hiddenimports = [
     "sync_policy",
     "transcripts",
     "updater",
+    "macos_app",
     "wx_helper_macos",
     "vca_batch",
     "mcp_server",

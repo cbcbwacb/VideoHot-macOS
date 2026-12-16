@@ -405,5 +405,47 @@ class TestSingletonManager(unittest.TestCase):
             self.assertFalse(stop_res["running"])
 
 
+class TestMacosAppLifecycle(unittest.TestCase):
+    def test_lock_instance_and_local_server(self):
+        if sys.platform != "darwin":
+            self.skipTest("macOS only")
+        root_dir = Path(__file__).resolve().parent.parent
+        if str(root_dir) not in sys.path:
+            sys.path.insert(0, str(root_dir))
+        import macos_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            focused = []
+            h1 = macos_app.lock_instance(data_dir, lambda p: focused.append(p) or True)
+            self.assertIsNotNone(h1)
+            try:
+                h1.write("17899")
+                h1.flush()
+                h2 = macos_app.lock_instance(data_dir, lambda p: focused.append(p) or True)
+                self.assertIsNone(h2)
+                self.assertEqual(focused, [17899])
+            finally:
+                h1.close()
+
+        from flask import Flask
+        app = Flask(__name__)
+
+        @app.get("/ping")
+        def _ping():
+            return "pong"
+
+        srv = macos_app.local_server(app, 0)
+        port = srv.socket.getsockname()[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            r = requests.get(f"http://127.0.0.1:{port}/ping", timeout=3)
+            self.assertEqual(r.text, "pong")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()
