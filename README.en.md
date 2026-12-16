@@ -10,7 +10,7 @@
 
 No Python, Node.js, or developer setup needed — download the prebuilt macOS app and launch it directly:
 
-1. Go to the **[Releases page](https://github.com/cbcbwacb/VideoHot-macOS/releases/latest)** and download `VideoHot-v1.0.9-macos-arm64.dmg` (recommended: open and drag `VideoHot.app` into `Applications`) or the `.zip` archive (for Apple Silicon M1/M2/M3/M4 Macs; bundles offline SenseVoice + Silero VAD ASR models and the built-in macOS WeChat Channels helper).
+1. Go to the **[Releases page](https://github.com/cbcbwacb/VideoHot-macOS/releases/latest)** and download `VideoHot-v1.0.12-macos-arm64.dmg` (open and drag `VideoHot.app` into `Applications`; for Apple Silicon M1/M2/M3/M4 Macs; bundles offline SenseVoice + Silero VAD ASR models and the built-in macOS WeChat Channels helper).
 2. Double-click `VideoHot.app` to launch. Clicking the red close button or pressing `⌘W` **hides the window to the Dock while keeping background tasks running**; click the Dock icon to restore, or press `⌘Q` to quit cleanly and restore system proxy settings.
 3. **If macOS warns that the app is "damaged" or from an "unidentified developer"** (because it is not notarized with a paid Apple Developer ID), run this command in Terminal and launch it again:
    ```bash

@@ -10,7 +10,7 @@
 
 无需配置 Python、Node.js 或开发环境，直接下载打包好的 Mac 应用即可双击运行：
 
-1. 前往本仓库右侧 **[Releases 页面](https://github.com/cbcbwacb/VideoHot-macOS/releases/latest)**，下载 `VideoHot-v1.0.9-macos-arm64.dmg`（推荐，双击打开拖入 `Applications` 即可）或 `.zip` 压缩包（适用于 Apple Silicon M1/M2/M3/M4 芯片 Mac，已内置本地离线语音转写模型 SenseVoice + Silero VAD 与视频号连接助手）。
+1. 前往本仓库右侧 **[Releases 页面](https://github.com/cbcbwacb/VideoHot-macOS/releases/latest)**，下载 `VideoHot-v1.0.12-macos-arm64.dmg`（双击打开将 `VideoHot.app` 拖入 `Applications` 即可，适用于 Apple Silicon M1/M2/M3/M4 芯片 Mac，已内置本地离线语音转写模型 SenseVoice + Silero VAD 与视频号连接助手）。
 2. 双击启动 `VideoHot.app`。点击窗口左上角红叉或按 `⌘W` 会**隐藏到程序坞（Dock）继续后台运行**（不中断语音转写、雷达与视频号助手），点击 Dock 图标可随时恢复；按 `⌘Q` 完全退出并自动还原系统代理。
 3. **如首次打开提示“无法验证开发者”或“应用已损坏”**（因未购买 Apple 开发者证书签名），打开「终端」执行下面一行命令后再双击打开：
    ```bash

@@ -3,5 +3,5 @@
 APP_NAME = "VideoHot"
 APP_DISPLAY_NAME = "VideoHot"
 APP_SLUG = "videohot"
-APP_VERSION = "1.0.9"
-GITHUB_REPO = "konlu/VideoHot"
+APP_VERSION = "1.0.12"
+GITHUB_REPO = "cbcbwacb/VideoHot-macOS"
